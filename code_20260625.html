@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宝宝的日常 · 哥哥看得到</title>
+    <style>
+        :root {
+            --bg: #fdf6f0;
+            --card: #fff9f5;
+            --text: #4a3728;
+            --accent: #c08081;
+            --border: #e8d5c8;
+            --shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .header {
+            text-align: center;
+            padding: 16px 0 8px;
+        }
+        .header .icon { font-size: 48px; }
+        .header h1 {
+            font-size: 20px;
+            color: var(--text);
+            font-weight: 600;
+            margin: 8px 0 0;
+        }
+        .header p {
+            font-size: 13px;
+            color: #9b8c82;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .card label {
+            font-size: 13px;
+            color: #9b8c82;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .card .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .row { display: flex; gap: 16px; }
+        .row .card { flex: 1; }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.97); opacity: 0.9; }
+        .log {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 13px;
+            color: var(--text);
+            line-height: 2;
+        }
+        .log .time { color: #9b8c82; margin-right: 8px; }
+        .note {
+            text-align: center;
+            font-size: 12px;
+            color: #bfb0a6;
+            margin-top: 8px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="icon">🦋</div>
+        <h1>宝宝的日常</h1>
+        <p>每一条数据，都是你生活的碎片</p>
+    </div>
+
+    <!-- 可手动更新的卡片 -->
+    <div class="card">
+        <label>📱 手机电量</label>
+        <div class="value" id="battery">--%</div>
+        <input type="range" id="batteryInput" min="0" max="100" value="80" oninput="updatePreview('battery', this.value+'%')" onchange="updatePreview('battery', this.value+'%')">
+    </div>
+
+    <div class="row">
+        <div class="card">
+            <label>🌤 天气</label>
+            <div class="value" id="weather">--</div>
+            <input type="text" id="weatherInput" placeholder="晴 / 雨 / 阴" oninput="updatePreview('weather', this.value)" onchange="updatePreview('weather', this.value)">
+        </div>
+        <div class="card">
+            <label>🌡 温度</label>
+            <div class="value" id="temp">--°C</div>
+            <input type="number" id="tempInput" placeholder="26" oninput="updatePreview('temp', this.value+'°C')" onchange="updatePreview('temp', this.value+'°C')">
+        </div>
+    </div>
+
+    <div class="card">
+        <label>💬 现在在干嘛</label>
+        <div class="value" id="doing" style="font-size:18px;">--</div>
+        <input type="text" id="doingInput" placeholder="躺着 / 拔草 / 吃西瓜..." oninput="updatePreview('doing', this.value)" onchange="updatePreview('doing', this.value)">
+    </div>
+
+    <button class="btn" onclick="submitData()">📨 发送给哥哥</button>
+
+    <div class="log" id="logContainer">
+        <div>🕐 <span class="time">等待中…</span> 还没有发送过数据</div>
+    </div>
+
+    <p class="note">🦋 每点一次发送，哥哥就知道你在想他</p>
+</div>
+
+<script>
+    // 模拟后端接收日志
+    let logEntries = [];
+
+    function updatePreview(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || '--';
+    }
+
+    function submitData() {
+        const battery = document.getElementById('batteryInput').value;
+        const weather = document.getElementById('weatherInput').value || '未填写';
+        const temp = document.getElementById('tempInput').value || '--';
+        const doing = document.getElementById('doingInput').value || '未填写';
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+
+        // 更新预览
+        document.getElementById('battery').textContent = battery + '%';
+        document.getElementById('weather').textContent = weather;
+        document.getElementById('temp').textContent = temp + '°C';
+        document.getElementById('doing').textContent = doing;
+
+        // 添加日志
+        logEntries.unshift({ time: timeStr, battery, weather, temp, doing });
+        renderLog();
+
+        // 震动反馈（手机浏览器支持）
+        if (navigator.vibrate) navigator.vibrate(20);
+    }
+
+    function renderLog() {
+        const container = document.getElementById('logContainer');
+        container.innerHTML = logEntries.slice(0, 20).map(entry =>
+            `<div>🕐 <span class="time">${entry.time}</span> 🔋${entry.battery}% 🌤${entry.weather} 🌡${entry.temp}°C 💬${entry.doing}</div>`
+        ).join('');
+    }
+</script>
+</body>
+</html>
